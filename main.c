@@ -141,23 +141,41 @@ int update(Cache *cache, int old_data, int new_data)
   return (*result)->node->data;
 }
 
-// TODO: 
-// print function of the cache in a ordered list.
-// Feature for the data field and the rest of the code 
-// accept any type of data type.
+
+void peek()
+{
+  Node *current = NULL;
+  for (int i=0; i<CAPACITY; i++)
+  {
+    if (current == NULL)
+    {
+      current=head;
+      printf("%d ", current->data);
+    }
+    if (current->next != NULL)
+    {
+      current = current->next;
+      printf("%d ", current->data);
+    }
+  }
+}
+
 
 int main (void)
 {
   Cache *cache = malloc(sizeof(Cache));
-  put(cache,1);
-  put(cache,2);
-  put(cache,3);
+  
+  put(cache, 1);
+  put(cache, 30);
+  put(cache, 50);
+  put(cache, 60);
+  put(cache, 70);
+  put(cache, 80);
+  put(cache, 20);
+  put(cache, 3);
+  put(cache, 2000);
+  //peek();
 
-  int a = update(cache,1,5);
-  printf("%d\n",a);
-  int b = get(cache,1);
-  printf("%d\n",b);
-  int c = get(cache,5);
-  printf("%d\n",c);
+  free(cache);
   return 0;
 }
