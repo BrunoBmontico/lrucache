@@ -52,9 +52,34 @@ Hash** search(Cache *cache, int data)
   while (*result != NULL && (*result)->node->data != data)
   {
     result = &(*result)->next;  
-    
   }
   return result;
+}
+
+void evict_tail(Cache *cache)
+{
+  if (cached_nodes >= CAPACITY)
+  {
+    Node *old_tail = tail;
+    tail = tail->prev;
+    if (tail != NULL)
+    {
+     tail->next = NULL;
+    }
+    else
+    {
+     head = NULL;
+    }
+    Hash **indexed_tail = search(cache, old_tail->data);
+    if(indexed_tail != NULL)
+    {
+      Hash *trash = *indexed_tail;
+      *indexed_tail = trash->next;
+      free(trash);
+    }
+    free(old_tail);
+    cached_nodes--;
+  }
 }
 
 
@@ -76,17 +101,7 @@ Hash* put(Cache *cache, int data)
     tail = node;
   }
   
-  if (cached_nodes >= CAPACITY)
-  {
-    tail->prev->next = NULL;
-    Hash **indexed_tail = search(cache, tail->data);
-    Hash *trash = *indexed_tail;
-    *indexed_tail = trash->next;
-    free(trash);
-    free(tail);
-    cached_nodes--;
-  }
-
+  evict_tail(cache);
   Hash *indexed_node = indexing(node);
   collision_handle(cache, indexed_node);
   cached_nodes++;
@@ -144,18 +159,19 @@ int update(Cache *cache, int old_data, int new_data)
 
 void peek()
 {
-  Node *current = NULL;
+  Node *current_node = NULL;
   for (int i=0; i<CAPACITY; i++)
   {
-    if (current == NULL)
+    if (current_node == NULL)
     {
-      current=head;
-      printf("%d ", current->data);
+      current_node=head;
+      printf("%d ", current_node->data);
     }
-    if (current->next != NULL)
+
+    if (current_node->next != NULL)
     {
-      current = current->next;
-      printf("%d ", current->data);
+      current_node = current_node->next;
+      printf("%d ", current_node->data);
     }
   }
 }
@@ -166,15 +182,11 @@ int main (void)
   Cache *cache = malloc(sizeof(Cache));
   
   put(cache, 1);
-  put(cache, 30);
-  put(cache, 50);
-  put(cache, 60);
-  put(cache, 70);
-  put(cache, 80);
-  put(cache, 20);
+  put(cache, 2);
   put(cache, 3);
-  put(cache, 2000);
-  //peek();
+  put(cache, 4);
+  put(cache, 5);
+  peek();
 
   free(cache);
   return 0;
