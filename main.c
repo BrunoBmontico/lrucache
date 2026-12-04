@@ -1,11 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
+#include <inttypes.h>
 #define CAPACITY 3
 
 
 typedef struct Node
 {
-  int data;
+  void *data;
   struct Node *next;
   struct Node *prev;
 }Node;
@@ -30,10 +32,16 @@ Node *tail = NULL;
 int cached_nodes = 0;
 
 
+size_t hash_index(const void *data)
+{
+  return ((uintptr_t)data >> 4) % CAPACITY;
+}
+
+
 Hash* indexing(Node *node)
 {
   Hash *indexed_node = malloc(sizeof(Hash));
-  indexed_node->index = node->data%CAPACITY;
+  indexed_node->index = hash_index(node->data);
   indexed_node->node = node;
   return indexed_node;
 }
@@ -46,15 +54,16 @@ void collision_handle(Cache *cache, Hash *indexed_node)
 }
 
 
-Hash** search(Cache *cache, int data)
+Hash** search(Cache *cache, void *data)
 {
-  Hash **result = &cache->nodes[data%CAPACITY];
+  Hash **result = &cache->nodes[hash_index(data)];
   while (*result != NULL && (*result)->node->data != data)
   {
     result = &(*result)->next;  
   }
   return result;
 }
+
 
 void evict_tail(Cache *cache)
 {
@@ -83,29 +92,33 @@ void evict_tail(Cache *cache)
 }
 
 
-Hash* put(Cache *cache, int data)
+Hash* put(Cache *cache, void *data)
 {
-  Node *node = malloc(sizeof(Node));
-  node->data = data;
-  node->next = head;
-  node->prev = NULL;
-
-  if (head != NULL)
+  if (data != NULL)
   {
-    head->prev = node;
-  }
-  head = node;
+    Node *node = malloc(sizeof(Node));
+    node->data = data;
+    node->next = head;
+    node->prev = NULL;
 
-  if (tail == NULL)
-  {
-    tail = node;
-  }
+    if (head != NULL)
+    {
+      head->prev = node;
+    }
+    head = node;
+
+    if (tail == NULL)
+    {
+      tail = node;
+    }
   
-  evict_tail(cache);
-  Hash *indexed_node = indexing(node);
-  collision_handle(cache, indexed_node);
-  cached_nodes++;
-  return indexed_node;
+    evict_tail(cache);
+    Hash *indexed_node = indexing(node);
+    collision_handle(cache, indexed_node);
+    cached_nodes++;
+    return indexed_node;
+  }
+  return NULL;
 }
 
 
@@ -137,16 +150,16 @@ void reordenation(Hash *result)
 }
 
 
-int get(Cache *cache, int data)
+void* get(Cache *cache, void *data)
 {
   Hash **result = search(cache, data);
-  if (*result == NULL) return -1;
+  if (*result == NULL) return NULL;
   reordenation(*result);
   return (*result)->node->data;
 }
 
 
-int update(Cache *cache, int old_data, int new_data)
+void* update(Cache *cache, void *old_data, void *new_data)
 {
   Hash **result = search(cache, old_data);
   reordenation(*result);
@@ -159,35 +172,37 @@ int update(Cache *cache, int old_data, int new_data)
 
 void peek()
 {
+  printf("======CACHE======\n");
   Node *current_node = NULL;
   for (int i=0; i<CAPACITY; i++)
   {
     if (current_node == NULL)
     {
       current_node=head;
-      printf("%d ", current_node->data);
+      printf("%p\n", current_node->data);
     }
 
     if (current_node->next != NULL)
     {
       current_node = current_node->next;
-      printf("%d ", current_node->data);
+      printf("%p\n", current_node->data);
     }
   }
+  printf("=================\n");
 }
 
 
-int main (void)
+int main (int argc, char *argv[])
 {
   Cache *cache = malloc(sizeof(Cache));
-  
-  put(cache, 1);
-  put(cache, 2);
-  put(cache, 3);
-  put(cache, 4);
-  put(cache, 5);
-  peek();
 
+  put(cache, &argv[1]);
+  put(cache, &argv[2]);
+  put(cache, &argv[3]);
+  peek();
+  get(cache, &argv[1]);
+  peek();
+  
   free(cache);
   return 0;
 }
