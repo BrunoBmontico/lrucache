@@ -1,6 +1,6 @@
 # LRU Cache in C
 
-An implementation of an **LRU Cache** (Least Recently Used Cache) written in pure C, with no external libraries.
+An implementation of an **LRU Cache** (Least Recently Used Cache) written in pure C.
 
 ## About the project
 
