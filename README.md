@@ -52,19 +52,6 @@ typedef struct Cache {
 | `reordenation`     | Moves a node to the `head` of the list.                                     |
 | `collision_handle` | Handles hash table collisions via chaining.                                 |
 
-## Project status
-
-**This project is NOT finished yet.** This is only the **first part** completed.
-
-### Future plans
-
-- **Print function** to display the cache as an ordered list (a view of the cache's current state).
-- **Generalize the `data` field** to accept **any data type** (currently limited to `int`).
-- **Turn it into an API** using **FastAPI** (via C bindings or a rewrite of the core).
-- **Make it a generic LRU Cache service**, able to handle any data sent to the API.
-
-The end goal is to turn this C core into a **reusable cache service**, accessible over HTTP, that can be integrated into any system.
-
 ## Usage example
 
 ```c
