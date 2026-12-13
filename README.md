@@ -2,8 +2,6 @@
 
 A **Least Recently Used (LRU) cache** written in pure C, using only the standard library.
 
-> **Status:** work in progress. See [Known limitations](#known-limitations).
-
 ## About the project
 
 A personal challenge: build an LRU cache from the theory alone, **without copying code, watching tutorials or using AI** to write it.
