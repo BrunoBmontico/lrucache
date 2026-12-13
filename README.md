@@ -1,93 +1,58 @@
 # LRU Cache in C
 
-An implementation of an **LRU Cache** (Least Recently Used Cache) written in pure C.
+A **Least Recently Used (LRU) cache** written in pure C, using only the standard library.
+
+> **Status:** work in progress. See [Known limitations](#known-limitations).
 
 ## About the project
 
-This project was born out of a **personal challenge**: to write an LRU Cache system in C **without copying code**, **without watching tutorials**, and **without using AI**. The only source of knowledge was **reading the theory behind the LRU algorithm** and applying those concepts directly in C.
-
-The goal was to test my ability to:
-
-- Understand an algorithm from theory alone;
-- Translate abstract concepts into concrete data structures;
-- Handle manual memory management (malloc/free);
-- Implement doubly linked lists and hash tables from scratch;
-- Write readable, well-organized code without outside help.
+A personal challenge: build an LRU cache from the theory alone, **without copying code, watching tutorials or using AI** to write it.
 
 ## How it works
 
-The cache is made up of two main structures that work together:
+- **Doubly linked list:** keeps the usage order. The most recently used node is at the `head`, the least recently used at the `tail`.
+- **Hash table with chaining:** finds a node in O(1) on average.
 
-- **Doubly linked list** — keeps track of the order in which elements are used. The most recently used node sits at the `head` and the least recently used at the `tail`. When the cache reaches its maximum capacity, the `tail` node is evicted.
-- **Hash table with chaining** — provides fast access (O(1) on average) to the list nodes by mapping each stored value to its corresponding node.
+When a new entry exceeds `CAPACITY` (default: 3), the node at the `tail` is evicted.
 
-### Main structures
+The cache stores generic `void *` pointers, so it can reference data of any type. **The pointer itself is the key:** two different addresses holding equal content are different entries. The cache does not copy or free the data, so it must stay valid while cached. `NULL` is not accepted.
 
-```c
-typedef struct Node {
-  int data;
-  struct Node *next;
-  struct Node *prev;
-} Node;
+## Functions
 
-typedef struct Hash {
-  int index;
-  Node *node;
-  struct Hash *next;
-} Hash;
+| Function | Description |
+|---|---|
+| `put(cache, data)` | Inserts a pointer at the head, evicting the tail if the cache is full. |
+| `get(cache, data)` | Returns the pointer and marks it as most recently used, or `NULL` if absent. |
+| `update(cache, old, new)` | Meant to replace one entry with another. |
+| `peek()` | Prints the cached addresses from most to least recently used. |
 
-typedef struct Cache {
-  Hash *nodes[CAPACITY];
-} Cache;
-```
+## Usage
 
-### Implemented operations
-
-| Function           | Description                                                                 |
-|--------------------|-----------------------------------------------------------------------------|
-| `put`              | Inserts a new element into the cache, evicting the least recently used one if needed. |
-| `get`              | Looks up an element and moves it to the `head` (most recently used).        |
-| `update`           | Replaces the value of an existing element and reorders it.                  |
-| `search`           | Internal lookup in the hash table.                                          |
-| `reordenation`     | Moves a node to the `head` of the list.                                     |
-| `collision_handle` | Handles hash table collisions via chaining.                                 |
-
-## Usage example
+The code currently lives in a single file, so to try this example, replace the body of `main` in `main.c`:
 
 ```c
-int main(void) {
-  Cache *cache = malloc(sizeof(Cache));
+Cache *cache = calloc(1, sizeof(Cache)); /* buckets must start as NULL */
+int a = 1, b = 2, c = 3, d = 4;
 
-  put(cache, 1);
-  put(cache, 2);
-  put(cache, 3);
+put(cache, &a);
+put(cache, &b);
+put(cache, &c);
+get(cache, &a);   /* order: a, c, b */
+put(cache, &d);   /* evicts b: d, a, c */
 
-  int a = update(cache, 1, 5);  // replaces 1 with 5
-  printf("%d\n", a);            // 5
-
-  int b = get(cache, 1);        // 1 no longer exists
-  printf("%d\n", b);            // -1
-
-  int c = get(cache, 5);        // 5 exists
-  printf("%d\n", c);            // 5
-
-  return 0;
-}
+printf("%d\n", get(cache, &b) == NULL);   /* 1 */
+printf("%d\n", *(int *)get(cache, &a));   /* 1 */
 ```
 
-## Building
+## Build and run
 
 ```bash
-gcc main.c -o lru_cache
-./lru_cache
+gcc -Wall -Wextra main.c -o main
+./main
 ```
 
-## Notes
-- Default capacity is set by the `CAPACITY` macro (currently 3).
-- The code is intentionally didactic, favoring clarity over extreme optimization.
-- Developed as a personal learning challenge, from theory to implementation, with no shortcuts.
+The bundled `main` is a small demo that inserts three addresses and prints the cache before and after a `get`.
 
 ## Author
-Bruno Bonassi Montico (@BrunoBmontico)
 
-⭐ If this project helped you in any way, consider giving the repository a star!
+Bruno Bonassi Montico ([@BrunoBmontico](https://github.com/BrunoBmontico))
